@@ -32,13 +32,15 @@ export interface Profile {
 }
 
 export interface AuthCredentials {
-  email: string;
+  identifier: string;
   password: string;
 }
 
-export interface RegisterData extends AuthCredentials {
+export interface RegisterData {
   full_name: string;
-  phone?: string;
+  phone: string;
+  email?: string;
+  password: string;
   role?: UserRole;
   organization_name?: string;
 }

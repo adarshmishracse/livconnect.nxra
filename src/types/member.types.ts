@@ -68,6 +68,7 @@ export interface Membership {
   discount_amount: number;
   security_deposit: number;
   total_amount: number;
+  amount_paid?: number;
   status: MembershipStatus;
   renewal_count: number;
   previous_membership_id?: string;
@@ -75,6 +76,8 @@ export interface Membership {
   created_by?: string;
   created_at: string;
   updated_at: string;
+  plan_name?: string;
+  seat_number?: string;
 }
 
 export interface Seat {

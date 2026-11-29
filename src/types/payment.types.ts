@@ -42,12 +42,16 @@ export interface DashboardStats {
   active_memberships: number;
   expired_memberships: number;
   total_seats: number;
+  available_seats: number;
   today_attendance: number;
   total_shifts: number;
   today_revenue: number;
   monthly_revenue: number;
+  month_revenue: number;
   pending_payments: number;
+  pending_dues: number;
   expiring_memberships_7days: number;
+  expiring_memberships: number;
   total_books: number;
   books_issued: number;
   overdue_books: number;
