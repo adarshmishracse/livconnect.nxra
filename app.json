@@ -17,8 +17,9 @@
       "bundleIdentifier": "com.digisoft360.librarymanager",
       "buildNumber": "1",
       "infoPlist": {
-        "NSCameraUsageDescription": "Required to scan QR codes for member attendance check-in.",
-        "NSPhotoLibraryUsageDescription": "Required to upload member profile photos."
+        "NSCameraUsageDescription": "Used to take photos for your profile, complaints and expense bills.",
+        "NSPhotoLibraryUsageDescription": "Used to attach photos for your profile, complaints and expense bills.",
+        "NSLocationWhenInUseUsageDescription": "Used to verify you are at the library when marking attendance and to show nearby libraries."
       }
     },
     "android": {
@@ -29,7 +30,6 @@
         "monochromeImage": "./assets/android-icon-monochrome.png",
         "backgroundColor": "#2563EB"
       },
-      "package": "com.digisoft360.librarymanager",
       "versionCode": 1,
       "permissions": [
         "CAMERA",
@@ -51,7 +51,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Required to scan QR codes for attendance check-in."
+          "cameraPermission": "Used to take photos for your profile, complaints and expense bills."
         }
       ],
       [

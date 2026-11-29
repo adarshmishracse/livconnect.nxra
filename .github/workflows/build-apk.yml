@@ -1,17 +1,37 @@
 name: Build Android APK
 
 on:
-  push: 
-    branches: [ main ]
+  push:
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # Inlined into the app at build time. Set under Settings → Secrets and variables → Actions → Variables.
+      EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
+      EXPO_PUBLIC_APP_ENV: production
+      # Optional: enables the native map on Android (otherwise the app shows a directions list).
+      GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+
+      - name: Check backend address
+        run: |
+          if [ -z "$EXPO_PUBLIC_API_URL" ]; then
+            echo "::error::Repository variable EXPO_PUBLIC_API_URL is not set. Set it to your public HTTPS backend URL, e.g. https://your-backend.example.com/api"
+            exit 1
+          fi
+          case "$EXPO_PUBLIC_API_URL" in
+            https://*) echo "Backend: $EXPO_PUBLIC_API_URL" ;;
+            *) echo "::error::EXPO_PUBLIC_API_URL must start with https:// (Android release builds block plain http)"; exit 1 ;;
+          esac
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -31,17 +51,32 @@ jobs:
       - name: Generate Android project
         run: npx expo prebuild --platform android --no-install
 
-      - name: Bundle JS into Android assets
-        run: |
-          mkdir -p android/app/src/main/assets
-          npx expo export:embed --platform android --entry-file index.ts --bundle-output android/app/src/main/assets/index.android.bundle --assets-dest android/app/src/main/res
-
-      - name: Build Signed APK
+      # The release build bundles the JavaScript (entry: expo-router/entry) into the APK,
+      # so it runs without a development server. It is signed with the debug key: fine for
+      # testing, but Play Store uploads need your own upload keystore.
+      - name: Build release APK
         working-directory: android
-        run: ./gradlew assembleDebug
+        run: ./gradlew assembleRelease --no-daemon
 
-      - name: Upload APK
+      - name: Rename APK
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/release/app-release.apk "out/LivConnect.apk"
+
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Library-App-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: LivConnect-APK
+          path: out/LivConnect.apk
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: LivConnect test build ${{ github.run_number }}
+          body: |
+            Android test build of LivConnect (commit ${{ github.sha }}).
+            Download **LivConnect.apk** below and install it on your phone.
+            Backend: ${{ env.EXPO_PUBLIC_API_URL }}
+          files: out/LivConnect.apk
+          prerelease: true
