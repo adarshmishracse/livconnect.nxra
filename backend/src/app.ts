@@ -39,6 +39,8 @@ function optionalRouter(candidates: string[]): express.Router | null {
 
 export function createApp() {
   const app = express();
+  // Hosted behind one reverse proxy (e.g. Render): use the real client IP for rate limiting.
+  if (env.NODE_ENV === 'production') app.set('trust proxy', 1);
 
   // Dev only: everything except API/preview is proxied to the Expo web server so the
   // phone-frame preview can iframe it from the same origin. Mounted before helmet so

@@ -1,0 +1,31 @@
+# Render Blueprint: free LivConnect backend + PostgreSQL, deployed from this GitHub repo.
+# render.com → New → Blueprint → select this repository → Apply.
+databases:
+  - name: livconnect-db
+    plan: free
+    databaseName: livconnect
+    user: livconnect
+
+services:
+  - type: web
+    name: livconnect-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    # dev dependencies are needed at runtime (tsx runs the TypeScript server and migrations)
+    buildCommand: npm ci --include=dev
+    startCommand: npm run start:hosted
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "20"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: livconnect-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: LOG_LEVEL
+        value: info

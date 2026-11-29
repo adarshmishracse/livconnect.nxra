@@ -10,6 +10,8 @@
     "migrate": "tsx src/db/migrate.ts",
     "seed": "tsx src/db/seed-v3.ts",
     "seed:v3": "tsx src/db/seed-v3.ts",
+    "seed:if-empty": "tsx src/db/seed-if-empty.ts",
+    "start:hosted": "npm run migrate && npm run seed:if-empty && tsx src/server.ts",
     "test": "jest --passWithNoTests",
     "typecheck": "tsc --noEmit"
   },

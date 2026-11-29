@@ -60,11 +60,25 @@ npx expo start      # scan the QR with Expo Go (SDK 51) on the same Wi-Fi
 
 On Windows, `npm run phone` starts Expo with your Wi-Fi address so a phone can connect.
 
+## Hosting the backend (free, from this repo)
+
+`render.yaml` deploys the API and a PostgreSQL database on [Render](https://render.com) using GitHub sign-in:
+
+1. render.com → **Sign in with GitHub** → **New → Blueprint** → choose this repository → **Apply**.
+2. Wait for `livconnect-api` to show **Live** (first deploy ~5–10 min). It creates the tables and loads the demo accounts automatically.
+3. Copy its address, e.g. `https://livconnect-api.onrender.com`, and open `<address>/health` to check it says `ok`.
+
+Free-tier notes: the server sleeps after ~15 min idle (first request then takes ~30–60 s), the free database expires after 30 days unless upgraded, and uploaded photos are not kept across restarts.
+
 ## Building the APK
 
 The workflow in `.github/workflows/build-apk.yml` builds a release APK on every push to `main` (or manually from the Actions tab) and publishes it as a GitHub release.
 
-Before building, set the repository variable **Settings → Secrets and variables → Actions → Variables → `EXPO_PUBLIC_API_URL`** to the public HTTPS address of your backend, e.g. `https://your-backend.example.com/api`. Without it, the app cannot reach a server.
+Before building, set the repository variable **Settings → Secrets and variables → Actions → Variables → `EXPO_PUBLIC_API_URL`** to your backend address plus `/api`, e.g. `https://livconnect-api.onrender.com/api`. Then **Actions → Build Android APK → Run workflow**.
+
+Optional secret `GOOGLE_MAPS_API_KEY` turns on the in-app map; without it the Explore map shows a directions list instead.
+
+The APK is signed with a debug key, which is fine for testing. Publishing on the Play Store needs your own upload keystore and an `.aab` build.
 
 ## Tech
 
